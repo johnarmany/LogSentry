@@ -5,7 +5,7 @@
 
 LogSentry is a Python-based security learning project that processes synthetic authentication logs, extracts structured login events, validates malformed entries, and produces an accurate authentication summary. Week 1 establishes the log-parsing foundation for the detection and reporting features planned in later weeks.
 
-**Status:** Week 1 implementation and local verification complete · **Language:** Python 3.9+ · **Dependencies:** Python standard library only
+**Status:** Week 1 code validated · **Language:** Python 3.9+ · **Dependencies:** Python standard library only
 
 ## Week 1 — Results
 
@@ -26,12 +26,12 @@ These counts were checked against the included sample dataset. Re-running the ra
 ## What Was Implemented
 
 1. **Synthetic log generation:** `generate_logs.py` creates 45 randomized login events and 5 controlled failed attempts, using private IPv4 addresses and 20-second timestamp intervals.
-2. **File reading:** `logsentry.py` opens a log file safely with `with open(...)` and processes it line by line.
-3. **Field extraction with regular expressions:** A compiled regex with **named capture groups** extracts `timestamp`, `username`, `ip`, and `status` from each record.
-4. **Structured records:** Each valid event is added to an in-memory **list of dictionaries** with those four fields. Timestamps are converted into Python `datetime` objects for future time-window analysis.
-5. **Input validation and error handling:** The parser rejects malformed lines, invalid timestamps, invalid IPv4 addresses, and unsupported login statuses, while counting and skipping each invalid line instead of crashing.
+2. **File reading:** The original straightforward `with open(...)` and `for log in file` loop reads the file line by line. No classes or functions are needed for Week 1.
+3. **Field extraction with regular expressions:** A small compiled regex with **named groups** extracts the timestamp, username, IP and login status. The existing `parts = log.split()` and length check are retained.
+4. **Structured records:** Each validated line is appended to the `parsed_logs` **list of dictionaries**. Timestamps are converted into Python `datetime` objects using the original `strptime()` logic.
+5. **Input validation and error handling:** The original `if`, `try/except` and `continue` blocks skip missing or extra fields, lines that do not match the regex, invalid timestamps, and unsupported login statuses. IP addresses follow the expected dotted-quad text pattern; full network/IP validation is outside this Week 1 implementation.
 6. **Authentication summary:** The parser prints valid events and reports successful, failed, invalid, and total line counts.
-7. **Verification and documentation:** The committed sample file includes both valid and intentionally invalid cases; the summary screenshot above was captured from a real execution of the parser.
+7. **Verification and documentation:** The committed sample file includes valid and intentionally invalid records, and the screenshot above shows an actual terminal execution of this minimally updated parser.
 
 ### Supported authentication log format
 
@@ -57,12 +57,16 @@ Each valid record is represented internally as a dictionary equivalent to:
 }
 ```
 
+## Implementation Approach
+
+The parser deliberately follows the original step-by-step student implementation rather than a full refactor: initialize counters, open the file, use one `for` loop, validate each line, extract the four fields, increment counters and print the final summary. **Only the assignment-required Regex and list-of-dictionaries storage were added**, along with an easy-to-switch input filename for the fixed sample. The log generator remains unchanged.
+
 ## Project Structure
 
 ```text
 LogSentry/
 ├── README.md                 # Project guide and Week 1 evidence
-├── logsentry.py              # Regex-based parser, validation and summary
+├── logsentry.py              # Original simple loop + Regex + dictionaries + summary
 ├── generate_logs.py          # Synthetic log generator
 ├── sample_auth.log           # Fixed 52-line dataset used for verification
 ├── generated_auth.log        # Generator output / additional test dataset
@@ -96,13 +100,15 @@ python generate_logs.py
 
 This writes **50 synthetic login events** to `generated_auth.log`, **overwriting that file**. The generated dataset consists of 45 randomized events plus five consecutive failed attempts from user `Hamza` at `192.168.1.60` between `11:15:00` and `11:16:20` (an 80-second span).
 
-Analyze the fresh dataset with the optional command-line file argument:
+The original implementation deliberately keeps the input filename as a simple variable near the top of `logsentry.py`:
 
-```bash
-python logsentry.py generated_auth.log
+```python
+log_file = "sample_auth.log"
 ```
 
-The generated file normally contains no malformed test entries. It is separate from the fixed, committed `sample_auth.log`, so the Week 1 verification sample remains reproducible.
+To analyze newly generated logs, change that single value to `"generated_auth.log"` and run `python logsentry.py` again. Change it back to `"sample_auth.log"` when demonstrating the fixed verification dataset. This keeps the code easy to understand without introducing a command-line framework.
+
+The generated file normally contains no malformed test entries. It is separate from the committed `sample_auth.log` so the original 52-line verification dataset remains reproducible.
 
 ## Validation and Test Cases
 
@@ -113,9 +119,9 @@ The generated file normally contains no malformed test entries. It is separate f
 | Missing fields | Print a skip reason; increment invalid count | Yes — line 51 |
 | Unsupported status (`UNKNOWN`) | Print a skip reason; increment invalid count | Yes — line 52 |
 | Invalid date/time (e.g., month `13`) | Skip without crashing | Supported by parser |
-| Invalid IPv4 address | Skip without crashing | Supported by parser |
+| Non-matching IP text format | Skip without crashing | Supported by regex |
 
-**Manual count check:** `18 successful + 32 failed = 50 valid`, and `50 valid + 2 invalid = 52 total lines`.
+**Manual count check:** `18 successful + 32 failed = 50 valid`, and `50 valid + 2 invalid = 52 total lines`. The normal counter logic and console summary are preserved from the original student-written script.
 
 ## Ethical and Legal Use
 
