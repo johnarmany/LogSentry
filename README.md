@@ -23,6 +23,28 @@ Total Lines: 52
 
 These counts were checked against the included sample dataset. Re-running the random generator produces a new dataset, so its success/failure totals can change.
 
+## Annotated Visual Walkthrough
+
+These three color-annotated illustrations highlight the actual Week 1 log dataset, the original Python parser structure, and the verified terminal output. They are **explanatory diagrams**, not exact unmodified IDE screenshots; use the linked source files as the authoritative code and raw evidence.
+
+### 1. Synthetic authentication logs and malformed inputs
+
+![Annotated sample authentication log showing five consecutive failed attempts by Hamza and two invalid log records](docs/week1-authentication-logs.svg)
+
+The fixed [sample dataset](sample_auth.log) contains a 5-attempt controlled failure sequence from `192.168.1.60` over 80 seconds, followed by a missing-fields record and an unsupported-status record. **This is test data, not an automatically generated brute-force alert.**
+
+### 2. Regex parser, field checks, and structured records
+
+![Annotated LogSentry Python parser illustrating regex named groups, malformed-log checks, and dictionary storage](docs/week1-regex-parser.svg)
+
+The actual [Python implementation](logsentry.py) retains the original straightforward `with open()` / `for` loop, adding only Regex extraction and a list of dictionaries for the internship requirements.
+
+### 3. Executed parser and verified summary
+
+![Annotated terminal run showing 18 successful, 32 failed, 2 invalid, and 52 total authentication log lines](docs/week1-execution-results.svg)
+
+The parser reports **18 successful**, **32 failed**, and **2 invalid** records out of **52 lines**, and completes normally. The original, unannotated [terminal summary screenshot](docs/week1-summary.png) remains available for reference.
+
 ## What Was Implemented
 
 1. **Synthetic log generation:** `generate_logs.py` creates 45 randomized login events and 5 controlled failed attempts, using private IPv4 addresses and 20-second timestamp intervals.
